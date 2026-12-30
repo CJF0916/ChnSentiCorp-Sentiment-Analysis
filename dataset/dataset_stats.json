@@ -1,0 +1,24 @@
+{
+  "source": "Hugging Face: lansinuote/ChnSentiCorp",
+  "license": "数据集页面标注为公开中文情感分析语料，仅限课程学习与学术评测使用",
+  "raw_counts": {
+    "train": 9600,
+    "validation": 1200,
+    "test": 1200
+  },
+  "clean_counts": {
+    "train": 8249,
+    "validation": 843,
+    "test": 814
+  },
+  "label_counts": {
+    "负向评价": 4568,
+    "正向评价": 5338
+  },
+  "dropped_empty": 0,
+  "dropped_duplicate": 2094,
+  "cross_split_duplicate_removed": 703,
+  "cross_split_leak": 0,
+  "sample_cards": 12,
+  "seed": 42
+}

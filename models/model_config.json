@@ -1,0 +1,17 @@
+{
+  "model_name": "ChnSentiClassifier-BertSelectiveFinetune",
+  "model_type": "BertSelectiveFinetune",
+  "bert_name": "google-bert/bert-base-chinese",
+  "max_length": 128,
+  "unfreeze_layers": 2,
+  "dropout": 0.3,
+  "vocab_size": null,
+  "label_names": {
+    "0": "负向评价",
+    "1": "正向评价"
+  },
+  "best_epoch": 3,
+  "best_val_acc": 0.9110320284697508,
+  "experiment": "E3_bert_unfreeze2_lr2e-5_aug",
+  "version": "v1.0"
+}

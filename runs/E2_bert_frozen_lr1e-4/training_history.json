@@ -1,0 +1,46 @@
+{
+  "exp": "E2_bert_frozen_lr1e-4",
+  "cfg": {
+    "name": "E2_bert_frozen_lr1e-4",
+    "model": "BertFrozenHead",
+    "epochs": 3,
+    "lr": 0.0001,
+    "batch_size": 64,
+    "max_length": 128,
+    "dropout": 0.3,
+    "weight_decay": 0.0001,
+    "augmentation": false
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.6012727288907045,
+      "val_loss": 0.48969209728009055,
+      "train_acc": 0.6860225481876591,
+      "val_acc": 0.863582443653618,
+      "lr": 7.499999999999995e-05
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.48277585790625255,
+      "val_loss": 0.4294023116783174,
+      "train_acc": 0.8188871378348891,
+      "val_acc": 0.8683274021352313,
+      "lr": 2.500000000000001e-05
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.4511098834236747,
+      "val_loss": 0.4226199625720616,
+      "train_acc": 0.8384046551097103,
+      "val_acc": 0.8706998813760379,
+      "lr": 0.0
+    }
+  ],
+  "best_epoch": 3,
+  "best_val_acc": 0.8706998813760379,
+  "best_val_loss": 0.4226199625720616,
+  "trainable_params": 3074,
+  "total_params": 102270722,
+  "elapsed_sec": 797.1
+}

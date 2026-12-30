@@ -1,0 +1,12 @@
+# 实测环境：Python 3.11.1 / PyTorch 2.15.0+cu132 (CPU 运行) / transformers 5.22.1
+torch>=2.0.0
+transformers>=4.35.0,<6
+datasets>=2.14.0
+tensorboard>=2.14.0
+flask>=3.0.0
+scikit-learn>=1.3.0
+matplotlib>=3.7.0
+seaborn>=0.12.0
+Pillow>=10.0.0
+numpy>=1.24.0
+pandas>=2.0.0

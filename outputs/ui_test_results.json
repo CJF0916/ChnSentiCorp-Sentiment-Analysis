@@ -1,0 +1,11 @@
+{
+  "tensorboard": "outputs/tensorboard_scalars.png",
+  "frontend_positive": "正向评价\n置信度 99.82% | 耗时：198.71 ms",
+  "frontend_negative": "负向评价\n置信度 99.39% | 耗时：160.32 ms",
+  "frontend_mixed": "正向评价\n置信度 55.32% | 耗时：194.37 ms",
+  "test_empty_text": "请输入至少 2 个字符的评论内容。",
+  "frontend_maxlength": "1500",
+  "frontend_clamped_len": 1500,
+  "api_empty": "HTTP 400 {\"code\":\"EMPTY_TEXT\",\"error\":\"\\u8bf7\\u8f93\\u5165\\u81f3\\u5c11 2 \\u4e2a\\u5b57\\u7b26\\u7684\\u8bc4\\u8bba\\u5185\\u5bb9\"}\n",
+  "api_too_long": "HTTP 400 {\"code\":\"TOO_LONG\",\"error\":\"\\u8bc4\\u8bba\\u957f\\u5ea6\\u8d85\\u8fc7 1500 \\u5b57\\u7b26\\u9650\\u5236\\uff0c\\u8bf7\\u7cbe\\u7b80\\u540e\\u91cd\\u8bd5\"}\n"
+}

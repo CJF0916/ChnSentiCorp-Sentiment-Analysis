@@ -1,0 +1,5 @@
+平台：GitHub
+项目地址：https://github.com/CJF0916/ChnSentiCorp-Sentiment-Analysis
+仓库可见性：公开（或已向评阅教师授权访问）
+仓库说明：完整源代码已随压缩包提供，并推送至上述公开仓库（含完整提交历史）。模型权重 best_model.pth 体积 391 MB，超过 GitHub 单文件 100 MB 限制，随交付压缩包提供，也可在仓库 Releases 页面下载。
+注意：本文件不得填写无法访问的示例地址或他人仓库地址。

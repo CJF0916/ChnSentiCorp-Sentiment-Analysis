@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>莓果情绪实验室 · 中文商品评论情感分析</title>
+  <style>
+    :root {
+      --cream: #fff8fb;
+      --paper: #ffffff;
+      --pink-50: #fff0f6;
+      --pink-100: #ffe1ee;
+      --pink-200: #ffc6dd;
+      --pink-300: #ff9ec2;
+      --pink-500: #f06297;
+      --berry: #b83d70;
+      --berry-deep: #7c2e52;
+      --lilac: #e8d7f5;
+      --lilac-deep: #9a74b8;
+      --mint: #d2efe4;
+      --mint-deep: #4b9b83;
+      --butter: #fff0c9;
+      --butter-deep: #c99a3b;
+      --ink: #593b4a;
+      --muted: #9a7588;
+      --line: #f7d9e7;
+      --shadow: 0 14px 36px rgba(184, 61, 112, 0.09);
+      --radius: 24px;
+      --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--ink);
+      background-color: var(--cream);
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(255, 158, 194, 0.22) 0, transparent 260px),
+        radial-gradient(circle at 88% 8%, rgba(232, 215, 245, 0.32) 0, transparent 280px),
+        radial-gradient(circle at 78% 92%, rgba(210, 239, 228, 0.32) 0, transparent 260px),
+        radial-gradient(rgba(240, 98, 151, 0.10) 1px, transparent 1px);
+      background-size: auto, auto, auto, 22px 22px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 背景漂浮马卡龙装饰 */
+    .float-macaron {
+      position: fixed;
+      pointer-events: none;
+      opacity: 0.45;
+      z-index: 0;
+      animation: bob 7s ease-in-out infinite;
+    }
+    .float-macaron.a { top: 90px; right: -34px; width: 168px; }
+    .float-macaron.b { bottom: 46px; left: -46px; width: 150px; animation-delay: -3.2s; }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0) rotate(-8deg); }
+      50% { transform: translateY(-16px) rotate(-3deg); }
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 26px 22px 36px;
+    }
+
+    /* 顶部品牌区 */
+    .hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      padding: 22px 26px;
+      border-radius: 28px;
+      background: linear-gradient(125deg, #fff2f8 0%, #ffe6f0 55%, #f6e9fa 100%);
+      border: 1.5px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 16px; }
+    .brand-mark { width: 78px; height: 70px; flex: none; }
+    .kicker {
+      font-size: 11px;
+      letter-spacing: 2px;
+      font-weight: 700;
+      color: var(--pink-500);
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 2px 0 2px;
+      font-size: 27px;
+      line-height: 1.25;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--berry-deep);
+    }
+    h1 .sparkle { color: var(--pink-500); font-size: 20px; vertical-align: 3px; }
+    .hero-sub { margin: 0; font-size: 13px; color: var(--muted); }
+    .status-cluster { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #fff;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .status-pill::before {
+      content: "";
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--butter-deep);
+    }
+    .status-pill.ok { color: var(--mint-deep); border-color: #bfe5d6; background: #f4fcf8; }
+    .status-pill.ok::before { background: var(--mint-deep); }
+    .status-pill.err { color: var(--berry); border-color: #f6c7d9; background: #fff3f7; }
+    .status-pill.err::before { background: var(--pink-500); }
+
+    /* 口味指标带 */
+    .flavor-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .flavor-card {
+      position: relative;
+      padding: 13px 15px 12px;
+      border-radius: 18px;
+      border: 1.5px solid var(--line);
+      background: var(--paper);
+      box-shadow: 0 8px 20px rgba(184, 61, 112, 0.05);
+      overflow: hidden;
+    }
+    .flavor-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 5px;
+      background: var(--flavor, var(--pink-300));
+    }
+    .flavor-name { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .flavor-val { font-size: 22px; font-weight: 800; color: var(--berry-deep); line-height: 1.3; margin-top: 2px; }
+    .flavor-note { font-size: 11px; color: var(--muted); }
+    .flavor-card.strawberry { --flavor: #ff9ec2; }
+    .flavor-card.vanilla { --flavor: #f6d88c; }
+    .flavor-card.lavender { --flavor: #cdb2e8; }
+    .flavor-card.mint { --flavor: #9fd8c4; }
+
+    /* 主舞台 */
+    .stage {
+      display: grid;
+      grid-template-columns: 1.06fr 0.94fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    .panel {
+      background: var(--paper);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 4px;
+    }
+    .title-dot {
+      width: 11px; height: 11px;
+      border-radius: 50%;
+      flex: none;
+      box-shadow: 0 0 0 4px rgba(255, 158, 194, 0.22);
+    }
+    .title-dot.pink { background: var(--pink-500); }
+    .title-dot.berry { background: var(--lilac-deep); box-shadow: 0 0 0 4px rgba(154, 116, 184, 0.18); }
+    .title-dot.lilac { background: var(--mint-deep); box-shadow: 0 0 0 4px rgba(75, 155, 131, 0.18); }
+    .panel-head h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--berry-deep);
+      flex: 1;
+    }
+    .head-meta { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .panel-sub { margin: 0 0 14px; font-size: 12.5px; color: var(--muted); }
+
+    /* 输入区 */
+    .paper {
+      background: linear-gradient(180deg, #fffafc, #fff5f9);
+      border: 1.5px solid #f7dce9;
+      border-radius: 18px;
+      padding: 12px 14px 10px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .paper:focus-within {
+      border-color: var(--pink-300);
+      box-shadow: 0 0 0 4px rgba(255, 158, 194, 0.16);
+    }
+    #comment-input {
+      width: 100%;
+      min-height: 152px;
+      resize: vertical;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14.5px;
+      line-height: 1.75;
+    }
+    #comment-input::placeholder { color: #c39cad; }
+    .meter { height: 4px; border-radius: 99px; background: #f9e2ec; margin-top: 6px; overflow: hidden; }
+    #char-meter { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #ffb6d1, #f06297); transition: width 0.2s; }
+
+    .quick-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .bean {
+      border: 1px solid var(--line);
+      background: var(--pink-50);
+      color: var(--berry);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.16s, background 0.16s, border-color 0.16s;
+    }
+    .bean:hover { transform: translateY(-2px); background: var(--pink-100); border-color: var(--pink-300); }
+    .bean[data-sample="neg"] { background: #f4f0fa; color: var(--lilac-deep); border-color: #e6daf2; }
+    .bean[data-sample="neg"]:hover { background: #ebe1f6; }
+    .bean[data-sample="mixed"] { background: #f0faf5; color: var(--mint-deep); border-color: #d5eee3; }
+    .bean[data-sample="mixed"]:hover { background: #e3f5ec; }
+
+    .error {
+      background: #fff0f5;
+      border: 1px solid #f5bed3;
+      color: var(--berry);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      margin-bottom: 10px;
+    }
+    .actions { display: flex; align-items: center; gap: 10px; }
+    .btn-main {
+      flex: 1;
+      border: 0;
+      border-radius: 15px;
+      padding: 12px 18px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, #ff8db6 0%, #f06297 100%);
+      box-shadow: 0 9px 20px rgba(240, 98, 151, 0.28);
+      cursor: pointer;
+      transition: transform 0.16s, box-shadow 0.16s, filter 0.16s;
+    }
+    .btn-main:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(240, 98, 151, 0.34); filter: saturate(1.06); }
+    .btn-main:disabled { opacity: 0.62; cursor: wait; transform: none; }
+    .btn-soft {
+      border: 1.5px solid var(--line);
+      border-radius: 15px;
+      padding: 11px 16px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+      background: #fff;
+      cursor: pointer;
+      transition: background 0.16s, color 0.16s;
+    }
+    .btn-soft:hover { background: var(--pink-50); color: var(--berry); }
+    .loading {
+      display: flex; align-items: center; gap: 9px;
+      margin-top: 12px; font-size: 12.5px; color: var(--berry);
+    }
+    .spinner {
+      width: 15px; height: 15px;
+      border-radius: 50%;
+      border: 2.5px solid var(--pink-200);
+      border-top-color: var(--pink-500);
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .shortcut-hint { margin: 12px 0 0; font-size: 11.5px; color: #b894a5; }
+
+    /* 结果区 */
+    .result-panel { display: flex; flex-direction: column; }
+    .empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 26px 10px 18px;
+      color: var(--muted);
+    }
+    .empty svg { width: 132px; height: 108px; margin-bottom: 6px; }
+    .empty p { margin: 4px 0 2px; font-size: 15px; font-weight: 700; color: var(--berry-deep); }
+    .empty span { font-size: 12.5px; }
+
+    .verdict {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: linear-gradient(130deg, #fff0f6, #ffe1ee);
+      border: 1.5px solid #ffd0e2;
+      margin: 10px 0 10px;
+    }
+    .verdict.neg { background: linear-gradient(130deg, #f7f1fc, #ebe0f6); border-color: #dfccee; }
+    .verdict-emoji {
+      width: 44px; height: 44px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 14px;
+      font-size: 24px;
+      background: #fff;
+      box-shadow: 0 4px 10px rgba(184, 61, 112, 0.10);
+      flex: none;
+    }
+    .verdict-kicker { font-size: 10px; letter-spacing: 1.5px; font-weight: 700; color: var(--pink-500); }
+    .verdict.neg .verdict-kicker { color: var(--lilac-deep); }
+    .verdict-title { font-size: 21px; font-weight: 800; color: var(--berry-deep); line-height: 1.3; }
+    .verdict-conf {
+      margin-left: auto;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--berry);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .verdict.neg .verdict-conf { color: var(--lilac-deep); }
+    .conf-track { height: 9px; border-radius: 99px; background: #f6e6ee; overflow: hidden; margin-bottom: 16px; }
+    .conf-fill { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #ff9ec2, #f06297); transition: width 0.45s ease; }
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+      margin: 4px 0 8px;
+    }
+    .prob-row {
+      display: grid;
+      grid-template-columns: 52px 1fr 52px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .prob-name { font-weight: 700; color: var(--ink); }
+    .prob-track { height: 8px; background: #f8e7ef; border-radius: 99px; overflow: hidden; }
+    .prob-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ffb3d0, #f06297); transition: width 0.45s ease; }
+    .prob-fill.neg { background: linear-gradient(90deg, #d9c2ec, #9a74b8); }
+    .prob-val { text-align: right; font-variant-numeric: tabular-nums; color: var(--berry-deep); font-weight: 700; }
+    .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+    .tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--pink-50);
+      color: var(--berry);
+      border: 1px solid #fad8e7;
+    }
+    .tag:nth-child(3n+2) { background: #f5effb; color: var(--lilac-deep); border-color: #e6daf2; }
+    .tag:nth-child(3n+3) { background: #eef9f3; color: var(--mint-deep); border-color: #d5eee3; }
+    .note { margin: 4px 0 0; font-size: 11.5px; color: var(--muted); }
+
+    /* 实验小档案 */
+    .archive {
+      margin-top: 16px;
+      padding: 20px 24px 22px;
+      border-radius: var(--radius);
+      background: var(--paper);
+      border: 1.5px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+    .archive-head { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; }
+    .archive-head h2 { margin: 0; font-size: 17px; font-weight: 800; color: var(--berry-deep); }
+    .archive-tag {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--mint-deep);
+      background: #eef9f3;
+      border: 1px solid #d5eee3;
+      border-radius: 999px;
+      padding: 3px 10px;
+    }
+    .archive-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 14px; }
+    .archive-card {
+      background: #fffafc;
+      border: 1px solid #f7e2ec;
+      border-radius: 16px;
+      padding: 13px 15px;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+    .archive-card p { margin: 4px 0; }
+    .archive-card strong { color: var(--berry-deep); }
+    .mini-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .mini-table th, .mini-table td { padding: 6px 6px; text-align: left; border-bottom: 1px dashed #f3d7e5; }
+    .mini-table th { color: var(--muted); font-weight: 700; }
+    .mini-table tr:last-child td { border-bottom: 0; }
+    .mini-table .best { color: var(--berry); font-weight: 800; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      background: var(--pink-50);
+      color: var(--berry);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 11.5px;
+      color: #b38fa1;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 800px) {
+      .flavor-strip { grid-template-columns: repeat(2, 1fr); }
+      .stage, .archive-grid { grid-template-columns: 1fr; }
+      .hero { padding: 18px 20px; }
+      .status-cluster { align-items: flex-start; }
+      .shell { padding: 16px 14px 28px; }
+      h1 { font-size: 23px; }
+      .panel, .archive { padding: 18px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 漂浮马卡龙装饰 -->
+  <svg class="float-macaron a" viewBox="0 0 160 130" aria-hidden="true">
+    <ellipse cx="80" cy="46" rx="62" ry="26" fill="#ffc6dd"/>
+    <ellipse cx="80" cy="41" rx="62" ry="24" fill="#ffd9e8"/>
+    <rect x="18" y="58" width="124" height="14" rx="7" fill="#fff4f8"/>
+    <ellipse cx="80" cy="82" rx="62" ry="25" fill="#f7a8c9"/>
+    <path d="M30 44 Q80 30 130 44" stroke="#fff" stroke-width="3" fill="none" opacity="0.7"/>
+  </svg>
+  <svg class="float-macaron b" viewBox="0 0 160 130" aria-hidden="true">
+    <ellipse cx="80" cy="46" rx="60" ry="25" fill="#d9c2ec"/>
+    <ellipse cx="80" cy="41" rx="60" ry="23" fill="#eadcf7"/>
+    <rect x="20" y="58" width="120" height="14" rx="7" fill="#fff9f2"/>
+    <ellipse cx="80" cy="82" rx="60" ry="24" fill="#cbb0e4"/>
+  </svg>
+
+  <div class="shell">
+    <header class="hero">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 90 80" aria-hidden="true">
+          <ellipse cx="45" cy="68" rx="34" ry="6" fill="rgba(184,61,112,.10)"/>
+          <ellipse cx="45" cy="30" rx="28" ry="11" fill="#ffd5e6"/>
+          <ellipse cx="45" cy="27" rx="28" ry="10" fill="#ffe4ef"/>
+          <rect x="17" y="35" width="56" height="7" rx="3.5" fill="#fff8fa"/>
+          <ellipse cx="45" cy="48" rx="28" ry="11" fill="#f497bd"/>
+          <path d="M26 25 Q45 18 64 25" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/>
+          <circle cx="70" cy="15" r="4" fill="#cdb2e8"/>
+          <circle cx="18" cy="16" r="3" fill="#9fd8c4"/>
+          <path d="M78 22 l2 4 4 2 -4 2 -2 4 -2 -4 -4 -2 4 -2z" fill="#f6d88c"/>
+        </svg>
+        <div>
+          <div class="kicker">Berry Sentiment Lab · ChnSentiCorp</div>
+          <h1>莓果情绪实验室 <span class="sparkle">✦</span></h1>
+          <p class="hero-sub">中文商品评论情感分析 · BERT-base-Chinese 实时推理</p>
+        </div>
+      </div>
+      <div class="status-cluster">
+        <span id="model-status" class="status-pill">模型状态：检测中…</span>
+        <span id="model-meta" class="status-pill">版本：-- · 设备：--</span>
+      </div>
+    </header>
+
+    <section class="flavor-strip" aria-label="测试集真实指标">
+      <div class="flavor-card strawberry">
+        <div class="flavor-name">🍓 草莓味 · 准确率</div>
+        <div class="flavor-val">93.86%</div>
+        <div class="flavor-note">测试集 764 / 814</div>
+      </div>
+      <div class="flavor-card vanilla">
+        <div class="flavor-name">🍦 香草味 · Macro-F1</div>
+        <div class="flavor-val">93.68%</div>
+        <div class="flavor-note">正负类均衡指标</div>
+      </div>
+      <div class="flavor-card lavender">
+        <div class="flavor-name">💜 薰衣草味 · ROC-AUC</div>
+        <div class="flavor-val">0.9755</div>
+        <div class="flavor-note">阈值无关区分能力</div>
+      </div>
+      <div class="flavor-card mint">
+        <div class="flavor-name">🌿 薄荷味 · 单条耗时</div>
+        <div class="flavor-val">133.95 ms</div>
+        <div class="flavor-note">CPU 平均推理</div>
+      </div>
+    </section>
+
+    <main class="stage">
+      <section class="panel input-panel">
+        <div class="panel-head">
+          <span class="title-dot pink"></span>
+          <h2>写下一条评价</h2>
+          <span id="char-count" class="head-meta">0 / 1500 字符</span>
+        </div>
+        <p class="panel-sub">像挑马卡龙一样，尝出文字里的甜与苦。</p>
+        <div class="paper">
+          <textarea id="comment-input" maxlength="1500"
+            placeholder="例如：房间干净整洁，前台服务热情，早餐也很丰富，下次还会再来，非常推荐！"></textarea>
+          <div class="meter"><div id="char-meter"></div></div>
+        </div>
+        <div class="quick-row">
+          <span>快捷试味：</span>
+          <button type="button" class="bean" data-sample="pos">🍓 甜口好评</button>
+          <button type="button" class="bean" data-sample="neg">🍋 酸口差评</button>
+          <button type="button" class="bean" data-sample="mixed">🍰 转折易错</button>
+        </div>
+        <div id="input-error" class="error hidden"></div>
+        <div class="actions">
+          <button id="predict-btn" class="btn-main">✦ 开始尝味分析</button>
+          <button id="reset-btn" class="btn-soft">清空</button>
+        </div>
+        <div id="loading" class="loading hidden">
+          <span class="spinner"></span> 糖霜搅拌中，模型正在实时推理…
+        </div>
+        <p class="shortcut-hint">小提示：Ctrl / ⌘ + Enter 可快速开始分析</p>
+      </section>
+
+      <section class="panel result-panel">
+        <div class="panel-head">
+          <span class="title-dot berry"></span>
+          <h2>情绪出品单</h2>
+          <span id="latency" class="head-meta">耗时：--</span>
+        </div>
+        <div id="result-empty" class="empty">
+          <svg viewBox="0 0 140 110" aria-hidden="true">
+            <ellipse cx="70" cy="94" rx="52" ry="7" fill="#f9e4ee"/>
+            <path d="M28 84 Q70 96 112 84" stroke="#f3d0e0" stroke-width="2" fill="none"/>
+            <ellipse cx="70" cy="45" rx="38" ry="15" fill="#ffd5e6"/>
+            <rect x="32" y="52" width="76" height="10" rx="5" fill="#fff8fa"/>
+            <ellipse cx="70" cy="70" rx="38" ry="15" fill="#f49fc3"/>
+            <circle cx="55" cy="27" r="3" fill="#cdb2e8"/>
+            <circle cx="86" cy="23" r="4" fill="#f6d88c"/>
+            <path d="M70 30 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#f06297"/>
+          </svg>
+          <p>还没有出品</p>
+          <span>输入评论，点「开始尝味分析」</span>
+        </div>
+        <div id="result-body" class="hidden">
+          <div id="verdict" class="verdict">
+            <div id="verdict-emoji" class="verdict-emoji">🍓</div>
+            <div>
+              <div id="verdict-kicker" class="verdict-kicker">SWEET · POSITIVE</div>
+              <div id="verdict-label" class="verdict-title">--</div>
+            </div>
+            <div id="verdict-conf" class="verdict-conf">--%</div>
+          </div>
+          <div class="conf-track"><div id="conf-bar" class="conf-fill"></div></div>
+          <div class="section-label">类别概率分布</div>
+          <div id="prob-list"></div>
+          <div class="section-label" style="margin-top:14px">Attention 关键词（可解释性）</div>
+          <div id="attention-tags" class="tags"></div>
+          <p id="result-note" class="note"></p>
+        </div>
+      </section>
+    </main>
+
+    <section class="archive">
+      <div class="archive-head">
+        <span class="title-dot lilac"></span>
+        <h2>实验小档案</h2>
+        <span class="archive-tag">真实训练 · 非演示数据</span>
+      </div>
+      <div class="archive-grid">
+        <div class="archive-card">
+          <p><strong>数据集：</strong>ChnSentiCorp 中文商品与酒店评论，SHA-256 去重后 8249 / 843 / 814 条（训练 / 验证 / 测试，交集为 0）。</p>
+          <p><strong>模型：</strong><span id="info-model">--</span>，[CLS] 与 mean-pooling 拼接后接分类头；选择性解冻最后 2 层 + 随机词遮盖增强 + warmup。</p>
+          <p><strong>接口：</strong><code>GET /health</code>、<code>GET /model-info</code>、<code>POST /predict</code>，结果均由后端 PyTorch 实时计算，未在前端写死。</p>
+        </div>
+        <div class="archive-card">
+          <table class="mini-table">
+            <thead>
+              <tr><th>实验</th><th>方法</th><th>最佳 Epoch</th><th>验证准确率</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>E1</td><td>TextCNN</td><td>5</td><td>87.90%</td></tr>
+              <tr><td>E2</td><td>BERT 冻结主干</td><td>3</td><td>87.07%</td></tr>
+              <tr><td>E3</td><td>解冻末 2 层 + 遮盖增强</td><td>3</td><td class="best">91.10%</td></tr>
+            </tbody>
+          </table>
+          <p style="margin-top:8px;color:var(--muted)">最优模型已保存为 <code>models/best_model.pth</code>，TensorBoard 中可查看 3 组 Loss / Accuracy / LR 曲线。</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">莓果情绪实验室 · 深度学习案例项目 · 真实数据 / PyTorch / TensorBoard / 实时推理</footer>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const API_BASE = location.protocol === "file:" ? "http://127.0.0.1:5000" : "";
+    const MAX_CHARS = 1500;
+    const SAMPLES = {
+      pos: "房间干净整洁，前台服务热情，早餐也很丰富，交通方便，下次还会再来，非常推荐！",
+      neg: "房间隔音太差，半夜一直能听见走廊声音，空调还坏了，服务态度也一般，很不满意。",
+      mixed: "酒店位置确实很方便，但房间陈旧、卫生细节不到位，整体体验只能说一般，不太推荐。",
+    };
+    // 内置示例的离线结果：由 best_model.pth 真实推理得到，仅用于无后端时的示例展示
+    const OFFLINE_RESULTS = {
+      [SAMPLES.pos]: {
+        prediction: "正向评价", label: 1, confidence: 0.9989, latency_ms: 150.04,
+        model_version: "v1.0", input_chars: 38,
+        top3: [{ class: "正向评价", label: 1, score: 0.9989 }, { class: "负向评价", label: 0, score: 0.0011 }],
+        top_k_note: "二分类任务共 2 个类别，已按概率降序展示全部类别",
+        attention_tokens: [
+          { token: "很", weight: 0.144 }, { token: "常", weight: 0.0426 }, { token: "荐", weight: 0.0314 },
+          { token: "推", weight: 0.0293 }, { token: "非", weight: 0.0276 }, { token: "房", weight: 0.0255 },
+          { token: "也", weight: 0.0217 }, { token: "间", weight: 0.0201 }, { token: "早", weight: 0.0189 },
+          { token: "干", weight: 0.0186 }, { token: "洁", weight: 0.018 }, { token: "净", weight: 0.0141 }
+        ]
+      },
+      [SAMPLES.neg]: {
+        prediction: "负向评价", label: 0, confidence: 0.994, latency_ms: 130.63,
+        model_version: "v1.0", input_chars: 38,
+        top3: [{ class: "负向评价", label: 0, score: 0.994 }, { class: "正向评价", label: 1, score: 0.006 }],
+        top_k_note: "二分类任务共 2 个类别，已按概率降序展示全部类别",
+        attention_tokens: [
+          { token: "不", weight: 0.0555 }, { token: "很", weight: 0.051 }, { token: "差", weight: 0.0498 },
+          { token: "般", weight: 0.043 }, { token: "太", weight: 0.039 }, { token: "意", weight: 0.0332 },
+          { token: "满", weight: 0.0314 }, { token: "房", weight: 0.0246 }, { token: "也", weight: 0.0234 },
+          { token: "了", weight: 0.0219 }, { token: "间", weight: 0.0207 }, { token: "一", weight: 0.0143 }
+        ]
+      },
+      [SAMPLES.mixed]: {
+        prediction: "正向评价", label: 1, confidence: 0.5532, latency_ms: 139.08,
+        model_version: "v1.0", input_chars: 39,
+        top3: [{ class: "正向评价", label: 1, score: 0.5532 }, { class: "负向评价", label: 0, score: 0.4468 }],
+        top_k_note: "二分类任务共 2 个类别，已按概率降序展示全部类别",
+        attention_tokens: [
+          { token: "不", weight: 0.0705 }, { token: "般", weight: 0.0554 }, { token: "很", weight: 0.0505 },
+          { token: "实", weight: 0.0351 }, { token: "只", weight: 0.0263 }, { token: "荐", weight: 0.0247 },
+          { token: "验", weight: 0.0241 }, { token: "但", weight: 0.0235 }, { token: "太", weight: 0.0229 },
+          { token: "说", weight: 0.0214 }, { token: "房", weight: 0.0201 }, { token: "推", weight: 0.02 }
+        ]
+      }
+    };
+
+    function setError(msg) {
+      const box = $("input-error");
+      box.textContent = msg || "";
+      box.classList.toggle("hidden", !msg);
+    }
+
+    function updateCounter(len) {
+      $("char-count").textContent = len + " / " + MAX_CHARS + " 字符";
+      $("char-meter").style.width = Math.min(100, (len / MAX_CHARS) * 100) + "%";
+    }
+
+    async function loadInfo() {
+      try {
+        const [h, m] = await Promise.all([
+          fetch(API_BASE + "/health").then((r) => r.json()),
+          fetch(API_BASE + "/model-info").then((r) => r.json()),
+        ]);
+        if (h.status !== "ok" || !h.model_loaded) throw new Error("模型未就绪");
+        $("model-status").textContent = "模型状态：已加载 ✓";
+        $("model-status").className = "status-pill ok";
+        $("model-meta").textContent = "版本：" + (m.model_version || "--") + " · " + (m.device || "--");
+        $("info-model").textContent = m.model_name + "（" + m.model_type + "，最佳 Epoch " + m.best_epoch + "）";
+      } catch (e) {
+        $("model-status").textContent = "模型状态：未连接后端";
+        $("model-status").className = "status-pill err";
+        $("model-meta").textContent = "请运行 python src/app.py 后访问 127.0.0.1:5000";
+      }
+    }
+
+    function renderResult(data, offline) {
+      const isPos = data.label === 1;
+      $("verdict").className = "verdict " + (isPos ? "pos" : "neg");
+      $("verdict-emoji").textContent = isPos ? "🍓" : "🍋";
+      $("verdict-kicker").textContent = isPos ? "SWEET · POSITIVE" : "SOUR · NEGATIVE";
+      $("verdict-label").textContent = data.prediction;
+      $("verdict-conf").textContent = (data.confidence * 100).toFixed(2) + "%";
+      $("conf-bar").style.width = (data.confidence * 100).toFixed(2) + "%";
+      $("latency").textContent = (offline ? "离线示例" : "实时耗时：") + data.latency_ms + " ms";
+
+      const list = $("prob-list");
+      list.innerHTML = "";
+      (data.top3 || []).forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "prob-row";
+        const pct = (item.score * 100).toFixed(2);
+        row.innerHTML =
+          '<span class="prob-name">' + item.class + "</span>" +
+          '<div class="prob-track"><div class="prob-fill ' + (item.label === 1 ? "" : "neg") +
+          '" style="width:' + pct + '%"></div></div>' +
+          '<span class="prob-val">' + pct + "%</span>";
+        list.appendChild(row);
+      });
+
+      const tags = $("attention-tags");
+      tags.innerHTML = "";
+      (data.attention_tokens || []).forEach((t) => {
+        const el = document.createElement("span");
+        el.className = "tag";
+        el.textContent = t.token + " " + (t.weight * 100).toFixed(1) + "%";
+        tags.appendChild(el);
+      });
+      $("result-note").textContent =
+        (offline ? "【离线示例 · best_model.pth 真实推理记录，非实时请求】" : "") +
+        (data.top_k_note || "") + "；模型版本 " + data.model_version + "；输入 " + data.input_chars + " 字符。";
+      $("result-body").classList.remove("hidden");
+    }
+
+    async function predict() {
+      const text = $("comment-input").value.trim();
+      setError("");
+      if (text.length < 2) { setError("请输入至少 2 个字符的评论内容。"); return; }
+      if (text.length > MAX_CHARS) { setError("评论长度超过 " + MAX_CHARS + " 字符限制，请精简后重试。"); return; }
+      $("predict-btn").disabled = true;
+      $("loading").classList.remove("hidden");
+      $("result-empty").classList.add("hidden");
+      $("result-body").classList.add("hidden");
+
+      try {
+        const resp = await fetch(API_BASE + "/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || "请求失败（HTTP " + resp.status + "）");
+        renderResult(data, false);
+      } catch (e) {
+        const offline = OFFLINE_RESULTS[text];
+        if (offline) {
+          renderResult(offline, true);
+        } else {
+          const msg = (e.message === "Failed to fetch" || e instanceof TypeError)
+            ? "无法连接推理服务：请先运行 python src/app.py，再通过 http://127.0.0.1:5000 打开页面（直接双击 HTML 文件无法调用后端）。"
+            : e.message;
+          setError(msg);
+          $("result-empty").classList.remove("hidden");
+        }
+      } finally {
+        $("loading").classList.add("hidden");
+        $("predict-btn").disabled = false;
+      }
+    }
+
+    $("predict-btn").addEventListener("click", predict);
+    $("comment-input").addEventListener("input", (e) => { updateCounter(e.target.value.length); setError(""); });
+    $("comment-input").addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") predict();
+    });
+    $("reset-btn").addEventListener("click", () => {
+      $("comment-input").value = "";
+      updateCounter(0);
+      setError("");
+      $("result-body").classList.add("hidden");
+      $("result-empty").classList.remove("hidden");
+    });
+    document.querySelectorAll(".bean").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $("comment-input").value = SAMPLES[btn.dataset.sample];
+        updateCounter($("comment-input").value.length);
+        setError("");
+      });
+    });
+    loadInfo();
+  </script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "model": "BertSelectiveFinetune",
+  "experiment": "E3_bert_unfreeze2_lr2e-5_aug",
+  "best_epoch": 3,
+  "test_size": 814,
+  "test_loss": 0.1891,
+  "accuracy": 0.9386,
+  "macro_precision": 0.9336,
+  "macro_recall": 0.9411,
+  "macro_f1": 0.9368,
+  "roc_auc": 0.9755,
+  "confusion_matrix": [
+    [
+      313,
+      15
+    ],
+    [
+      35,
+      451
+    ]
+  ],
+  "classification_report": "              precision    recall  f1-score   support\n\n        负向评价     0.8994    0.9543    0.9260       328\n        正向评价     0.9678    0.9280    0.9475       486\n\n    accuracy                         0.9386       814\n   macro avg     0.9336    0.9411    0.9368       814\nweighted avg     0.9403    0.9386    0.9388       814\n",
+  "avg_latency_ms": 133.95,
+  "device": "cpu",
+  "total_params": 102270722,
+  "trainable_params": 14769410
+}

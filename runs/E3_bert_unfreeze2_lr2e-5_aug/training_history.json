@@ -1,0 +1,49 @@
+{
+  "exp": "E3_bert_unfreeze2_lr2e-5_aug",
+  "cfg": {
+    "name": "E3_bert_unfreeze2_lr2e-5_aug",
+    "model": "BertSelectiveFinetune",
+    "epochs": 3,
+    "lr": 2e-05,
+    "batch_size": 32,
+    "max_length": 128,
+    "unfreeze_layers": 2,
+    "dropout": 0.3,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "mask_prob": 0.08,
+    "augmentation": true
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.39791373916287354,
+      "val_loss": 0.22636916938272095,
+      "train_acc": 0.8100375803127652,
+      "val_acc": 0.9062870699881376,
+      "lr": 1.4806312769010044e-05
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.23539987108551064,
+      "val_loss": 0.23728789578270376,
+      "train_acc": 0.9118681052248757,
+      "val_acc": 0.9051008303677343,
+      "lr": 7.403156384505022e-06
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.21453605332668224,
+      "val_loss": 0.22751919608806234,
+      "train_acc": 0.9201115286701418,
+      "val_acc": 0.9110320284697508,
+      "lr": 0.0
+    }
+  ],
+  "best_epoch": 3,
+  "best_val_acc": 0.9110320284697508,
+  "best_val_loss": 0.22751919608806234,
+  "trainable_params": 14769410,
+  "total_params": 102270722,
+  "elapsed_sec": 1454.2
+}
